@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>とけいれんしゅう</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Nunito',sans-serif;min-height:100vh;}
+    .app{min-height:100vh;display:flex;flex-direction:column;align-items:center;
+      background:linear-gradient(160deg,#e8eeff 0%,#fff0e8 100%);}
+    /* ヘッダー */
+    .header{width:100%;background:#2d3561;color:#fff;padding:14px 20px;
+      display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(45,53,97,0.18);}
+    .header-title{font-family:'Fredoka One',cursive;font-size:1.5rem;color:#ffd166;flex:1;}
+    .header-back{background:rgba(255,255,255,0.15);border:none;color:#fff;border-radius:8px;
+      padding:6px 12px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:700;}
+    .header-back:hover{background:rgba(255,255,255,0.28);}
+    /* レベルバー（ヘッダー内） */
+    .header-lv{display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:800;}
+    .header-lv-badge{background:#ffd166;color:#2d3561;border-radius:8px;padding:3px 10px;
+      font-family:'Fredoka One',cursive;font-size:1rem;white-space:nowrap;}
+    .header-xp-bar{width:80px;background:rgba(255,255,255,0.2);border-radius:99px;height:8px;overflow:hidden;}
+    .header-xp-fill{height:100%;background:#ffd166;border-radius:99px;transition:width 0.6s;}
+    /* コンテナ */
+    .container{width:100%;max-width:520px;padding:20px 16px 48px;display:flex;flex-direction:column;gap:18px;}
+    /* カード */
+    .card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 4px 20px rgba(45,53,97,0.08);}
+    .card h2{font-family:'Fredoka One',cursive;font-size:1.25rem;color:#2d3561;margin-bottom:14px;}
+    .slabel{font-size:0.8rem;font-weight:700;color:#9ca3af;margin-bottom:5px;}
+    /* ダッシュボード */
+    .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .dash-box{background:#f9fafb;border-radius:14px;padding:14px 12px;text-align:center;}
+    .dash-num{font-family:'Fredoka One',cursive;font-size:1.8rem;color:#2d3561;}
+    .dash-lbl{font-size:0.72rem;font-weight:700;color:#9ca3af;margin-top:2px;}
+    /* レベルバー（ダッシュボード） */
+    .lv-bar-wrap{background:#e5e7eb;border-radius:99px;height:12px;overflow:hidden;margin:6px 0 4px;}
+    .lv-bar-fill{height:100%;border-radius:99px;transition:width 0.8s cubic-bezier(.4,0,.2,1);}
+    /* セレクタ */
+    .sel-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+    .sel-btn{flex:1;min-width:72px;border:2px solid #e5e7eb;border-radius:10px;padding:9px 6px;
+      background:#fff;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;
+      font-size:0.86rem;color:#6b7280;transition:all 0.15s;text-align:center;}
+    .sel-btn.on{border-color:#2d3561;background:#2d3561;color:#ffd166;}
+    .diff-row{display:flex;gap:8px;margin-bottom:12px;}
+    .diff-btn{flex:1;border:2.5px solid #e5e7eb;border-radius:12px;padding:10px 4px;
+      background:#fff;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;
+      font-size:0.83rem;color:#6b7280;transition:all 0.15s;text-align:center;line-height:1.5;}
+    .diff-btn.easy.on  {border-color:#22c55e;background:#f0fdf4;color:#16a34a;}
+    .diff-btn.normal.on{border-color:#3b82f6;background:#eff6ff;color:#1d4ed8;}
+    .diff-btn.hard.on  {border-color:#ef4444;background:#fef2f2;color:#dc2626;}
+    .ampm-row{display:flex;margin-bottom:12px;border:2px solid #e5e7eb;border-radius:10px;overflow:hidden;}
+    .ampm-btn{flex:1;border:none;padding:9px 6px;background:#fff;cursor:pointer;
+      font-family:'Nunito',sans-serif;font-weight:800;font-size:0.86rem;color:#6b7280;transition:all 0.15s;text-align:center;}
+    .ampm-btn.on-am{background:#fef9c3;color:#a16207;}
+    .ampm-btn.on-pm{background:#e0e7ff;color:#3730a3;}
+    .badge-am{display:inline-block;background:#fef9c3;color:#a16207;border-radius:5px;padding:1px 7px;font-size:0.76rem;font-weight:800;margin-right:3px;}
+    .badge-pm{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:5px;padding:1px 7px;font-size:0.76rem;font-weight:800;margin-right:3px;}
+    .diff-hint{font-size:0.76rem;font-weight:600;color:#9ca3af;margin-bottom:12px;text-align:center;padding:5px 10px;background:#f9fafb;border-radius:8px;}
+    /* ボタン */
+    .start-btn{width:100%;background:#e05c5c;color:#fff;border:none;border-radius:14px;
+      padding:15px;font-family:'Fredoka One',cursive;font-size:1.15rem;cursor:pointer;
+      box-shadow:0 4px 12px rgba(224,92,92,0.3);transition:all 0.15s;}
+    .start-btn:hover{background:#c94b4b;transform:translateY(-1px);}
+    .start-btn:disabled{background:#d1d5db;box-shadow:none;cursor:not-allowed;transform:none;}
+    /* 問題画面 */
+    .prog-label{display:flex;justify-content:space-between;font-size:0.83rem;font-weight:700;color:#6b7280;margin-bottom:5px;}
+    .prog-bar{background:#e5e7eb;border-radius:99px;height:10px;overflow:hidden;}
+    .prog-fill{height:100%;background:linear-gradient(90deg,#2d3561,#6c77c0);border-radius:99px;transition:width 0.4s;}
+    .q-card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 4px 20px rgba(45,53,97,0.08);text-align:center;}
+    .q-badge{display:inline-block;background:#eef0ff;color:#2d3561;font-size:0.76rem;
+      font-weight:800;border-radius:6px;padding:3px 10px;margin-bottom:10px;}
+    .q-text{font-size:1.08rem;font-weight:700;color:#2d3561;margin-bottom:16px;line-height:1.6;}
+    .clock-row{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:6px;}
+    .clock-lbl{font-size:0.8rem;font-weight:700;color:#9ca3af;margin-top:5px;text-align:center;}
+    .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+    .c-btn{border:2.5px solid #e5e7eb;border-radius:12px;padding:13px 8px;
+      background:#fff;font-family:'Fredoka One',cursive;font-size:0.98rem;
+      cursor:pointer;color:#2d3561;transition:all 0.15s;line-height:1.4;}
+    .c-btn:hover:not(:disabled){border-color:#2d3561;background:#f0f2ff;transform:translateY(-1px);}
+    .c-btn:disabled{cursor:default;}
+    .c-btn.correct{border-color:#22c55e;background:#f0fdf4;color:#166534;}
+    .c-btn.wrong  {border-color:#ef4444;background:#fef2f2;color:#991b1b;}
+    .c-btn.shake  {animation:shake 0.4s;}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+    .expl{margin-top:10px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;
+      padding:11px 14px;font-size:0.9rem;font-weight:700;color:#92400e;text-align:center;line-height:1.6;}
+    .next-btn{width:100%;background:#2d3561;color:#ffd166;border:none;border-radius:14px;
+      padding:15px;font-family:'Fredoka One',cursive;font-size:1.08rem;cursor:pointer;margin-top:4px;}
+    .next-btn:hover{background:#3d4878;}
+    /* 結果・ランク */
+    .rank-area{text-align:center;padding:20px 16px 10px;}
+    .rank-circle{display:inline-flex;align-items:center;justify-content:center;
+      width:90px;height:90px;border-radius:50%;border:5px solid;
+      font-family:'Fredoka One',cursive;font-size:3rem;margin-bottom:8px;
+      animation:pop 0.6s ease forwards;}
+    @keyframes pop{0%{transform:scale(0.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+    .rank-msg{font-size:1.05rem;font-weight:800;margin-bottom:3px;}
+    .rank-sub{font-size:0.86rem;color:#6b7280;font-weight:600;}
+    .stats-row{display:flex;gap:8px;margin-top:10px;}
+    .stat-box{flex:1;background:#f9fafb;border-radius:12px;padding:10px;text-align:center;}
+    .stat-num{font-family:'Fredoka One',cursive;font-size:1.4rem;color:#2d3561;}
+    .stat-lbl{font-size:0.72rem;font-weight:700;color:#9ca3af;margin-top:1px;}
+    .res-list{display:flex;flex-direction:column;gap:7px;}
+    .res-item{border-radius:12px;padding:11px 13px;font-size:0.86rem;font-weight:600;line-height:1.6;}
+    .res-item.ok{background:#f0fdf4;border:1.5px solid #86efac;}
+    .res-item.ng{background:#fef2f2;border:1.5px solid #fca5a5;}
+    .res-head{font-weight:800;color:#2d3561;margin-bottom:2px;}
+    /* 作成フォーム */
+    .cs-title{font-family:'Fredoka One',cursive;font-size:0.98rem;color:#e07040;margin-bottom:9px;}
+    .form-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;font-weight:700;color:#374151;}
+    .num-input{border:2px solid #f4a261;border-radius:8px;padding:7px 6px;font-family:'Fredoka One',cursive;
+      font-size:1.05rem;color:#2d3561;width:60px;text-align:center;background:#fff8f0;}
+    .num-input:focus{outline:none;border-color:#e07040;}
+    .dir-btn{border:2px solid #f4a261;border-radius:8px;padding:7px 12px;font-weight:700;
+      font-size:0.88rem;cursor:pointer;background:#fff8f0;color:#e07040;transition:all 0.15s;}
+    .dir-btn.on{background:#f4a261;color:#fff;border-color:#f4a261;}
+    .add-btn{width:100%;background:#f4a261;color:#fff;border:none;border-radius:12px;
+      padding:12px;font-family:'Fredoka One',cursive;font-size:0.98rem;cursor:pointer;margin-top:8px;}
+    .add-btn:hover{background:#e07040;}
+    .prev-box{background:#fff8f0;border:1.5px dashed #f4a261;border-radius:12px;
+      padding:11px;font-size:0.88rem;font-weight:700;color:#2d3561;margin-top:8px;}
+    .cust-list{display:flex;flex-direction:column;gap:6px;margin-top:9px;}
+    .cust-item{background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;
+      padding:8px 11px;display:flex;align-items:center;justify-content:space-between;
+      gap:6px;font-size:0.86rem;font-weight:700;color:#2d3561;}
+    .del-btn{border:none;background:#fef2f2;color:#ef4444;border-radius:6px;padding:3px 7px;cursor:pointer;font-size:0.78rem;font-weight:800;}
+    .err-msg{color:#ef4444;font-size:0.78rem;font-weight:700;text-align:center;margin-top:5px;}
+    /* ─── メダル ─── */
+    .medal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+    .medal-item{text-align:center;padding:10px 4px;border-radius:12px;background:#f9fafb;border:1.5px solid #e5e7eb;transition:all 0.2s;}
+    .medal-item.earned{background:linear-gradient(135deg,#fffbeb,#fef9c3);border-color:#fcd34d;box-shadow:0 2px 8px rgba(251,191,36,0.3);}
+    .medal-icon{font-size:1.8rem;display:block;margin-bottom:3px;filter:grayscale(1);opacity:0.35;}
+    .medal-item.earned .medal-icon{filter:none;opacity:1;}
+    .medal-name{font-size:0.62rem;font-weight:800;color:#9ca3af;line-height:1.3;}
+    .medal-item.earned .medal-name{color:#92400e;}
+    /* ─── XP/レベルアップ通知 ─── */
+    .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-20px);
+      background:#2d3561;color:#ffd166;border-radius:14px;padding:12px 22px;
+      font-family:'Fredoka One',cursive;font-size:1rem;box-shadow:0 8px 24px rgba(45,53,97,0.35);
+      z-index:1000;opacity:0;transition:all 0.4s;pointer-events:none;white-space:nowrap;}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+    /* ─── ストリーク ─── */
+    .streak-badge{display:inline-flex;align-items:center;gap:5px;background:#fff7ed;
+      border:1.5px solid #fdba74;border-radius:10px;padding:5px 12px;
+      font-family:'Fredoka One',cursive;font-size:0.95rem;color:#c2410c;}
+    /* タブ */
+    .tab-row{display:flex;gap:0;margin-bottom:16px;background:#f3f4f6;border-radius:12px;padding:4px;}
+    .tab-btn{flex:1;border:none;border-radius:9px;padding:9px 6px;background:transparent;
+      cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.86rem;color:#6b7280;transition:all 0.15s;}
+    .tab-btn.on{background:#fff;color:#2d3561;box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+    /* ナビ */
+    .nav-bar{width:100%;max-width:520px;display:flex;gap:0;background:#fff;border-radius:0 0 20px 20px;
+      box-shadow:0 4px 16px rgba(45,53,97,0.08);overflow:hidden;margin-bottom:0;}
+    .nav-btn{flex:1;border:none;background:transparent;padding:12px 4px;cursor:pointer;
+      font-family:'Nunito',sans-serif;font-weight:800;font-size:0.78rem;color:#9ca3af;
+      transition:all 0.15s;text-align:center;line-height:1.4;border-top:3px solid transparent;}
+    .nav-btn.on{color:#2d3561;border-top-color:#2d3561;}
+    /* 連続正解アニメ */
+    @keyframes bounceIn{0%{transform:scale(0.5);opacity:0}60%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+    .streak-pop{animation:bounceIn 0.5s ease forwards;}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ══════════════════════════════════════════════════════════
+// フォーマット
+// ══════════════════════════════════════════════════════════
+const fmtJP   = (h,m) => m===0?`${h}時`:`${h}時${m}分`;
+const fmtAMPM = (h24,m) => { const ap=h24<12?"午前":"午後",h=h24%12===0?12:h24%12; return m===0?`${ap}${h}時`:`${ap}${h}時${m}分`; };
+const getAP   = (h24) => h24<12?"am":"pm";
+const fmtSec  = (s) => `${Math.floor(s/60)}分${s%60}秒`;
+
+// ══════════════════════════════════════════════════════════
+// レベル・XP 定数
+// ══════════════════════════════════════════════════════════
+// レベルごとに必要な累計XP（レベル1=0, レベル2=100, ...）
+const XP_PER_LEVEL = 100;
+const MAX_LEVEL = 30;
+const getLevelFromXP = (xp) => Math.min(Math.floor(xp / XP_PER_LEVEL) + 1, MAX_LEVEL);
+const getXPForNextLevel = (xp) => { const lv=getLevelFromXP(xp); if(lv>=MAX_LEVEL) return 0; return XP_PER_LEVEL-(xp%XP_PER_LEVEL); };
+const getXPProgress = (xp) => { const lv=getLevelFromXP(xp); if(lv>=MAX_LEVEL) return 100; return (xp%XP_PER_LEVEL)/XP_PER_LEVEL*100; };
+
+const LEVEL_TITLES = [
+  "","⏰ はじめて","⏰ みならい","🕐 れんしゅうちゅう","🕑 なれてきた","🕒 すこし上手",
+  "🕓 まあまあ","🕔 じょうたつ中","🕕 かなり上手","🕖 とけい名人","🕗 マスター",
+  "⭐ スーパー","⭐ エキスパート","⭐ チャンピオン","🌟 グランドマスター","🌟 レジェンド",
+  "🔥 アルティメット","🔥 神レベル","🔥 超人","🏆 最強","🏆 完全体",
+  "💎 ダイヤ","💎 プラチナ","👑 ゴールド","👑 ロイヤル","🌈 レインボー",
+  "🌈 ウルトラ","🚀 ギャラクシー","🚀 コスモ","🌠 ユニバース","🌠 伝説"
+];
+
+// ══════════════════════════════════════════════════════════
+// メダル定義
+// ══════════════════════════════════════════════════════════
+const MEDALS = [
+  { id:"first",   icon:"🥇", name:"はじめての\n正解",  check:(st)=>st.totalCorrect>=1 },
+  { id:"streak3", icon:"🔥", name:"3問\n連続正解",       check:(st)=>st.bestStreak>=3 },
+  { id:"streak5", icon:"💥", name:"5問\n連続正解",       check:(st)=>st.bestStreak>=5 },
+  { id:"streak10",icon:"⚡", name:"10問\n連続正解",      check:(st)=>st.bestStreak>=10 },
+  { id:"s10",     icon:"🎯", name:"10回\nSランク",       check:(st)=>st.sRanks>=10 },
+  { id:"s1",      icon:"🌟", name:"初めての\nSランク",   check:(st)=>st.sRanks>=1 },
+  { id:"100",     icon:"💯", name:"100問\n正解",         check:(st)=>st.totalCorrect>=100 },
+  { id:"500",     icon:"🚀", name:"500問\n正解",         check:(st)=>st.totalCorrect>=500 },
+  { id:"hard1",   icon:"🔥", name:"難しい\nクリア",      check:(st)=>st.hardClears>=1 },
+  { id:"hard10",  icon:"👑", name:"難しい\n10回クリア",  check:(st)=>st.hardClears>=10 },
+  { id:"ampm5",   icon:"🌙", name:"午前午後\n5回クリア", check:(st)=>st.ampmClears>=5 },
+  { id:"lv10",    icon:"💎", name:"レベル10\n達成",      check:(st)=>getLevelFromXP(st.xp)>=10 },
+  { id:"lv20",    icon:"🏆", name:"レベル20\n達成",      check:(st)=>getLevelFromXP(st.xp)>=20 },
+  { id:"perfect5",icon:"✨", name:"5問\nパーフェクト",   check:(st)=>st.perfectGames>=5 },
+  { id:"create5", icon:"✏️", name:"問題作成\n5問",       check:(st)=>(st.customCreated||0)>=5 },
+  { id:"play30",  icon:"📅", name:"30回\nチャレンジ",    check:(st)=>st.totalGames>=30 },
+];
+
+// XP計算（スコア・難易度・タイムボーナスで決まる）
+function calcXP(score, total, elapsed, diffKey, isAmPm) {
+  const base = { easy:10, normal:18, hard:30 }[diffKey];
+  const timeBonus = { easy:60, normal:100, hard:175 }[diffKey];
+  let xp = score * base;
+  if(elapsed <= timeBonus * 0.7) xp = Math.round(xp * 1.5);
+  else if(elapsed <= timeBonus) xp = Math.round(xp * 1.2);
+  if(isAmPm) xp = Math.round(xp * 1.3);
+  if(score === total) xp += 20; // ボーナス
+  return xp;
+}
+
+// ══════════════════════════════════════════════════════════
+// localStorage ヘルパー
+// ══════════════════════════════════════════════════════════
+const LS_KEY_STATS = "tokeiren_stats";
+const LS_KEY_PROBS = "tokeiren_probs";
+
+const defaultStats = () => ({
+  xp:0, totalCorrect:0, totalGames:0, bestStreak:0,
+  currentStreak:0, sRanks:0, hardClears:0, ampmClears:0,
+  perfectGames:0, customCreated:0, earnedMedals:[],
+});
+const loadStats = () => { try{ const s=localStorage.getItem(LS_KEY_STATS); return s?{...defaultStats(),...JSON.parse(s)}:defaultStats(); }catch(e){ return defaultStats(); } };
+const saveStats = (s) => { try{ localStorage.setItem(LS_KEY_STATS,JSON.stringify(s)); }catch(e){} };
+
+// ══════════════════════════════════════════════════════════
+// アナログ時計（表示用）
+// ══════════════════════════════════════════════════════════
+function AnalogClock({ hour, minute, size=160, ap=null }) {
+  const r=size/2, cx=r, cy=r;
+  const toXY=(ang,len)=>({x:cx+len*Math.cos(ang*Math.PI/180),y:cy+len*Math.sin(ang*Math.PI/180)});
+  const hPos=toXY(((hour%12)+minute/60)*30-90,r*0.5);
+  const mPos=toXY(minute*6-90,r*0.72);
+  const face=ap==="am"?"#fffde7":ap==="pm"?"#eef2ff":"#ffffff";
+  const rim =ap==="am"?"#f59e0b":ap==="pm"?"#6366f1":"#2d3561";
+  const nums=ap==="am"?"#b45309":ap==="pm"?"#4338ca":"#2d3561";
+  const tick=ap==="am"?"#fbbf24":ap==="pm"?"#818cf8":"#c4c9e2";
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <circle cx={cx} cy={cy} r={r-2} fill={face} stroke={rim} strokeWidth="4"/>
+      <circle cx={cx} cy={cy} r={r-8} fill="none" stroke={tick} strokeWidth="1"/>
+      {Array.from({length:60},(_,i)=>{
+        const a=i*6-90,inn=i%5===0?r*0.78:r*0.86,out=r*0.93;
+        const p1=toXY(a,inn),p2=toXY(a,out);
+        return <line key={i} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={i%5===0?rim:tick} strokeWidth={i%5===0?2:1}/>;
+      })}
+      {[12,1,2,3,4,5,6,7,8,9,10,11].map((n,i)=>{
+        const p=toXY(i*30-90,r*0.65);
+        return <text key={n} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central"
+          fontSize={size*0.09} fontFamily="'Fredoka One',cursive" fill={nums} fontWeight="700">{n}</text>;
+      })}
+      <line x1={cx} y1={cy} x2={hPos.x} y2={hPos.y} stroke={rim} strokeWidth={size*0.055} strokeLinecap="round"/>
+      <line x1={cx} y1={cy} x2={mPos.x} y2={mPos.y} stroke="#e05c5c" strokeWidth={size*0.035} strokeLinecap="round"/>
+      <circle cx={cx} cy={cy} r={size*0.045} fill={rim}/>
+      <circle cx={cx} cy={cy} r={size*0.02} fill="#e05c5c"/>
+    </svg>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// インタラクティブ時計（作成用）
+// ══════════════════════════════════════════════════════════
+function InteractiveClock({ hour, minute, onChange, size=160 }) {
+  const svgRef=useRef(null);
+  const [drag,setDrag]=useState(null);
+  const getAngle=(e)=>{
+    const rect=svgRef.current.getBoundingClientRect();
+    const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+    const px=e.touches?e.touches[0].clientX:e.clientX;
+    const py=e.touches?e.touches[0].clientY:e.clientY;
+    return Math.atan2(py-cy,px-cx)*180/Math.PI+90;
+  };
+  const norm=(a)=>((a%360)+360)%360;
+  const onMove=(e)=>{
+    if(!drag) return; e.preventDefault();
+    const ang=norm(getAngle(e));
+    if(drag==="m") onChange(hour,Math.round(ang/6)%60);
+    else { const rh=Math.round(ang/30)%12; onChange(rh===0?12:rh,minute); }
+  };
+  const r=size/2,cx=r,cy=r;
+  const toXY=(ang,len)=>({x:cx+len*Math.cos(((ang-90)*Math.PI)/180),y:cy+len*Math.sin(((ang-90)*Math.PI)/180)});
+  const hp=toXY(((hour%12)+minute/60)*30,r*0.5);
+  const mp=toXY(minute*6,r*0.72);
+  return (
+    <svg ref={svgRef} width={size} height={size} viewBox={`0 0 ${size} ${size}`}
+      style={{cursor:drag?"grabbing":"default",touchAction:"none"}}
+      onMouseMove={onMove} onTouchMove={onMove}
+      onMouseUp={()=>setDrag(null)} onTouchEnd={()=>setDrag(null)} onMouseLeave={()=>setDrag(null)}>
+      <circle cx={cx} cy={cy} r={r-2} fill="#fff8f0" stroke="#f4a261" strokeWidth="4"/>
+      <circle cx={cx} cy={cy} r={r-8} fill="none" stroke="#f4c89a" strokeWidth="1"/>
+      {Array.from({length:60},(_,i)=>{
+        const a=i*6-90,inn=i%5===0?r*0.78:r*0.86,out=r*0.93;
+        const p1={x:cx+inn*Math.cos(a*Math.PI/180),y:cy+inn*Math.sin(a*Math.PI/180)};
+        const p2={x:cx+out*Math.cos(a*Math.PI/180),y:cy+out*Math.sin(a*Math.PI/180)};
+        return <line key={i} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={i%5===0?"#e07040":"#f4c89a"} strokeWidth={i%5===0?2:1}/>;
+      })}
+      {[12,1,2,3,4,5,6,7,8,9,10,11].map((n,i)=>{
+        const a=(i*30-90)*Math.PI/180;
+        const p={x:cx+r*0.65*Math.cos(a),y:cy+r*0.65*Math.sin(a)};
+        return <text key={n} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central"
+          fontSize={size*0.09} fontFamily="'Fredoka One',cursive" fill="#e07040" fontWeight="700">{n}</text>;
+      })}
+      <line x1={cx} y1={cy} x2={hp.x} y2={hp.y} stroke="#2d3561" strokeWidth={size*0.055} strokeLinecap="round"
+        style={{cursor:"grab"}} onMouseDown={e=>{e.stopPropagation();setDrag("h");}} onTouchStart={e=>{e.stopPropagation();setDrag("h");}}/>
+      <line x1={cx} y1={cy} x2={mp.x} y2={mp.y} stroke="#e05c5c" strokeWidth={size*0.035} strokeLinecap="round"
+        style={{cursor:"grab"}} onMouseDown={e=>{e.stopPropagation();setDrag("m");}} onTouchStart={e=>{e.stopPropagation();setDrag("m");}}/>
+      <circle cx={cx} cy={cy} r={size*0.045} fill="#2d3561"/>
+      <circle cx={cx} cy={cy} r={size*0.02} fill="#e05c5c"/>
+    </svg>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// タイマーバー
+// ══════════════════════════════════════════════════════════
+function TimerBar({ elapsed, limit }) {
+  const pct=Math.min(elapsed/limit,1)*100;
+  const col=elapsed>limit*0.75?"#ef4444":elapsed>limit*0.5?"#f59e0b":"#22c55e";
+  const mm=String(Math.floor(elapsed/60)).padStart(2,"0");
+  const ss=String(elapsed%60).padStart(2,"0");
+  return (
+    <div style={{display:"flex",alignItems:"center",gap:10}}>
+      <div style={{flex:1,background:"#e5e7eb",borderRadius:99,height:10,overflow:"hidden"}}>
+        <div style={{width:`${pct}%`,height:"100%",background:col,borderRadius:99,transition:"width 1s linear,background 0.3s"}}/>
+      </div>
+      <div style={{fontFamily:"'Fredoka One',cursive",fontSize:"0.95rem",color:col,minWidth:50,textAlign:"right"}}>
+        ⏱ {mm}:{ss}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// 定数
+// ══════════════════════════════════════════════════════════
+const RANKS={
+  S:{col:"#f59e0b",bg:"#fffbeb",bdr:"#fcd34d",msg:"🏆 パーフェクト！最高記録！",glow:"0 0 24px rgba(245,158,11,0.5)"},
+  A:{col:"#6366f1",bg:"#eef2ff",bdr:"#a5b4fc",msg:"🌟 すばらしい！あと少し！",  glow:"0 0 20px rgba(99,102,241,0.4)"},
+  B:{col:"#22c55e",bg:"#f0fdf4",bdr:"#86efac",msg:"👍 よくできました！",          glow:"0 0 16px rgba(34,197,94,0.35)"},
+  C:{col:"#3b82f6",bg:"#eff6ff",bdr:"#93c5fd",msg:"😊 まあまあ！練習しよう！",    glow:"none"},
+  D:{col:"#f97316",bg:"#fff7ed",bdr:"#fdba74",msg:"💪 もっと頑張ろう！",          glow:"none"},
+  F:{col:"#ef4444",bg:"#fef2f2",bdr:"#fca5a5",msg:"😢 もう一回チャレンジ！",      glow:"none"},
+};
+const RANK_TABLE=[["S","全問正解＋かなり速い"],["A","全問正解 or 4問正解で速い"],
+  ["B","4問正解"],["C","3問正解"],["D","2問正解"],["F","1問以下"]];
+
+const DIFF={
+  easy  :{label:"かんたん",emoji:"🌱",col:"#22c55e",desc:"〜30分の差",
+    td:[5,10,15,20,25,30],dr:[15,30,45],cd:5,spq:12},
+  normal:{label:"ふつう",  emoji:"⭐",col:"#3b82f6",desc:"30分〜1時間30分の差",
+    td:[15,20,25,30,35,40,45,50,55,60,70,75,80,85,90],dr:[30,45,60,75,90],cd:10,spq:20},
+  hard  :{label:"むずかしい",emoji:"🔥",col:"#ef4444",desc:"1時間以上の差",
+    td:[60,70,75,80,90,100,105,110,115,120,130,135,140,145,150,160,165,170,175,180],
+    dr:[90,100,105,110,115,120,135,150,160,165,180],cd:15,spq:35},
+};
+const TLIMIT={easy:60,normal:100,hard:175};
+const COUNT=5;
+
+// ══════════════════════════════════════════════════════════
+// ユーティリティ
+// ══════════════════════════════════════════════════════════
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fmtChoice(mins,type,isAmPm){
+  if(type==="duration"){const h=Math.floor(Math.abs(mins)/60),m=Math.abs(mins)%60;return `${h>0?h+"時間":""}${m>0?m+"分":h===0?"0分":""}`;}
+  if(isAmPm){const t=((mins%1440)+1440)%1440;return fmtAMPM(Math.floor(t/60),t%60);}
+  const t=((mins%720)+720)%720;return fmtJP(Math.floor(t/60)||12,t%60);
+}
+function makeChoices(cm,type,dk,isAmPm){
+  const d=DIFF[dk].cd,ws=new Set();let t=0;
+  while(ws.size<3&&t++<100){const dv=(Math.floor(Math.random()*7)-3)*d;if(dv===0)continue;const v=cm+dv;if(type==="duration"&&v<=0)continue;ws.add(v);}
+  return shuffle([cm,...Array.from(ws)]).map(v=>fmtChoice(v,type,isAmPm));
+}
+function calcRank(score,total,elapsed,dk){
+  const lim=DIFF[dk].spq*total,r=score/total;
+  if(r===1&&elapsed<=lim*0.7)return"S";
+  if(r===1||(r>=0.8&&elapsed<=lim))return"A";
+  if(r>=0.8)return"B";if(r>=0.6)return"C";if(r>=0.4)return"D";return"F";
+}
+
+// ══════════════════════════════════════════════════════════
+// 問題生成
+// ══════════════════════════════════════════════════════════
+function genTime(dk,isAmPm){
+  const cfg=DIFF[dk],abs=cfg.td[Math.floor(Math.random()*cfg.td.length)];
+  const sign=Math.random()<0.5?1:-1,delta=abs*sign;
+  const dH=Math.floor(abs/60),dM=abs%60,ds=dH>0?`${dH}時間${dM>0?dM+"分":""}`:dM+"分",dir=delta>0?"後":"前";
+  if(isAmPm){
+    const bH24=Math.floor(Math.random()*24),bM=Math.floor(Math.random()*12)*5,bt=bH24*60+bM;
+    const at=((bt+delta)%1440+1440)%1440,aH24=Math.floor(at/60),aM=at%60;
+    const correct=fmtChoice(at,"time",true);
+    return {type:"time",dk,isAmPm:true,question:`${fmtAMPM(bH24,bM)} の ${ds}${dir} は何時何分？`,
+      bH:bH24%12||12,bM,bAP:getAP(bH24),aH:aH24%12||12,aM,aAP:getAP(aH24),
+      correct,choices:makeChoices(at,"time",dk,true),explanation:`${fmtAMPM(bH24,bM)} から ${ds}${dir} → ${correct}`};
+  }else{
+    const bH=Math.floor(Math.random()*12)+1,bM=Math.floor(Math.random()*12)*5,bt=bH*60+bM;
+    const at=((bt+delta)%720+720)%720,aH=Math.floor(at/60)||12,aM=at%60;
+    const correct=fmtChoice(at,"time",false);
+    return {type:"time",dk,isAmPm:false,question:`${fmtJP(bH,bM)} の ${ds}${dir} は何時何分？`,
+      bH,bM,aH,aM,correct,choices:makeChoices(at,"time",dk,false),explanation:`${fmtJP(bH,bM)} から ${ds}${dir} → ${correct}`};
+  }
+}
+function genDuration(dk,isAmPm){
+  const cfg=DIFF[dk],dur=cfg.dr[Math.floor(Math.random()*cfg.dr.length)];
+  const dH=Math.floor(dur/60),dM=dur%60,correct=`${dH>0?dH+"時間":""}${dM>0?dM+"分":""}`;
+  if(isAmPm){
+    const sH24=Math.floor(Math.random()*24),sM=Math.floor(Math.random()*12)*5;
+    const et=sH24*60+sM+dur,eH24=Math.floor(et/60)%24,eM=et%60;
+    return {type:"duration",dk,isAmPm:true,question:`${fmtAMPM(sH24,sM)} から ${fmtAMPM(eH24,eM)} まで何時間何分？`,
+      sH:sH24%12||12,sM,sAP:getAP(sH24),eH:eH24%12||12,eM,eAP:getAP(eH24),
+      correct,choices:makeChoices(dur,"duration",dk,false),explanation:`${fmtAMPM(sH24,sM)} → ${fmtAMPM(eH24,eM)} = ${correct}`};
+  }else{
+    const sH=Math.floor(Math.random()*12)+1,sM=Math.floor(Math.random()*12)*5;
+    const et=sH*60+sM+dur,eH=Math.floor(et/60)%12||12,eM=et%60;
+    return {type:"duration",dk,isAmPm:false,question:`${fmtJP(sH,sM)} から ${fmtJP(eH,eM)} まで何時間何分？`,
+      sH,sM,eH,eM,correct,choices:makeChoices(dur,"duration",dk,false),explanation:`${fmtJP(sH,sM)} → ${fmtJP(eH,eM)} = ${correct}`};
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// トースト通知コンポーネント
+// ══════════════════════════════════════════════════════════
+function Toast({ msg, show }) {
+  return <div className={`toast${show?" show":""}`}>{msg}</div>;
+}
+
+// ══════════════════════════════════════════════════════════
+// メインアプリ
+// ══════════════════════════════════════════════════════════
+function App() {
+  // ── ナビ・画面 ──────────────────────
+  const [tab,     setTab]     = useState("home");   // home|create|status
+  const [screen,  setScreen]  = useState("main");   // main|solve|result
+
+  // ── 統計（localStorage） ──────────────
+  const [stats,   setStats]   = useState(loadStats);
+  useEffect(()=>saveStats(stats),[stats]);
+
+  // ── 解くモード設定 ──────────────────
+  const [solveType, setSolveType] = useState("both");
+  const [diffKey,   setDiffKey]   = useState("easy");
+  const [solveAmPm, setSolveAmPm] = useState(false);
+
+  // ── ゲーム状態 ──────────────────────
+  const [problems,  setProblems]  = useState([]);
+  const [current,   setCurrent]   = useState(0);
+  const [selected,  setSelected]  = useState(null);
+  const [answered,  setAnswered]  = useState(false);
+  const [score,     setScore]     = useState(0);
+  const [results,   setResults]   = useState([]);
+  const [elapsed,   setElapsed]   = useState(0);
+  const [curStreak, setCurStreak] = useState(0);  // 現セッション連続正解
+  const timerRef = useRef(null);
+
+  // ── トースト ────────────────────────
+  const [toastMsg,  setToastMsg]  = useState("");
+  const [toastShow, setToastShow] = useState(false);
+  const toastTimerRef = useRef(null);
+  const showToast = useCallback((msg)=>{
+    setToastMsg(msg); setToastShow(true);
+    clearTimeout(toastTimerRef.current);
+    toastTimerRef.current=setTimeout(()=>setToastShow(false),2200);
+  },[]);
+
+  // ── 新メダルポップアップ ─────────────
+  const [newMedals, setNewMedals] = useState([]);
+
+  // ── 作成モード ──────────────────────
+  const [createType,  setCreateType]  = useState("time");
+  const [createAmPm,  setCreateAmPm]  = useState(false);
+  const [bH, setBH]=useState(3), [bM, setBM]=useState(0), [bAP, setBAP]=useState("am");
+  const [dDir, setDDir]=useState("after"), [dHv, setDHv]=useState(0), [dMv, setDMv]=useState(15);
+  const [sH, setSH]=useState(2), [sM, setSM]=useState(0), [sAP, setSAP]=useState("am");
+  const [eH, setEH]=useState(3), [eM, setEM]=useState(30), [eAP, setEAP]=useState("pm");
+  const [custProbs, setCustProbs]=useState(()=>{ try{const s=localStorage.getItem(LS_KEY_PROBS);return s?JSON.parse(s):[]}catch(e){return []} });
+  const [prevPrev, setPrevPrev]=useState(null);
+  useEffect(()=>{ try{localStorage.setItem(LS_KEY_PROBS,JSON.stringify(custProbs));}catch(e){} },[custProbs]);
+
+  // ── タイマー ────────────────────────
+  useEffect(()=>{
+    if(screen==="solve"){ timerRef.current=setInterval(()=>setElapsed(s=>s+1),1000); }
+    else clearInterval(timerRef.current);
+    return ()=>clearInterval(timerRef.current);
+  },[screen]);
+
+  // ── 統計更新・メダルチェック ──────────
+  const updateStats = useCallback((newCorrects, totalQ, rank, dk, isAmPmMode, sessionStreak)=>{
+    setStats(prev=>{
+      const next={...prev};
+      next.totalCorrect=(prev.totalCorrect||0)+newCorrects;
+      next.totalGames=(prev.totalGames||0)+1;
+      next.currentStreak=(prev.currentStreak||0)+sessionStreak;
+      next.bestStreak=Math.max(prev.bestStreak||0, next.currentStreak, sessionStreak);
+      if(rank==="S") next.sRanks=(prev.sRanks||0)+1;
+      if(dk==="hard"&&newCorrects===totalQ) next.hardClears=(prev.hardClears||0)+1;
+      if(isAmPmMode) next.ampmClears=(prev.ampmClears||0)+1;
+      if(newCorrects===totalQ) next.perfectGames=(prev.perfectGames||0)+1;
+      const gained=calcXP(newCorrects,totalQ,elapsed,dk,isAmPmMode);
+      const oldLv=getLevelFromXP(prev.xp||0);
+      next.xp=(prev.xp||0)+gained;
+      const newLv=getLevelFromXP(next.xp);
+      if(newLv>oldLv) setTimeout(()=>showToast(`🎉 レベルアップ！ Lv.${newLv} ${LEVEL_TITLES[newLv]}`),600);
+      else setTimeout(()=>showToast(`+${gained} XP 獲得！`),400);
+      // メダルチェック
+      const newMs=MEDALS.filter(m=>!next.earnedMedals.includes(m.id)&&m.check(next)).map(m=>m.id);
+      if(newMs.length>0){
+        next.earnedMedals=[...next.earnedMedals,...newMs];
+        setTimeout(()=>setNewMedals(newMs),1000);
+      }
+      return next;
+    });
+  },[elapsed,showToast]);
+
+  // ── ゲーム開始 ──────────────────────
+  const startSolve = (probs=null) => {
+    const gen = probs || Array.from({length:COUNT},()=>{
+      if(solveType==="time")     return genTime(diffKey,solveAmPm);
+      if(solveType==="duration") return genDuration(diffKey,solveAmPm);
+      return Math.random()<0.5?genTime(diffKey,solveAmPm):genDuration(diffKey,solveAmPm);
+    });
+    setProblems(gen); setCurrent(0); setSelected(null); setAnswered(false);
+    setScore(0); setResults([]); setElapsed(0); setCurStreak(0);
+    setScreen("solve");
+  };
+
+  // ── 回答処理 ──────────────────────
+  const handleSelect=(choice)=>{
+    if(answered) return;
+    setSelected(choice); setAnswered(true);
+    const ok=choice===problems[current].correct;
+    const newStreak=ok?curStreak+1:0;
+    setCurStreak(newStreak);
+    if(ok){ setScore(s=>s+1); }
+    // 連続正解フィードバック
+    if(ok && newStreak>=3) showToast(`🔥 ${newStreak}問連続正解！`);
+    setResults(r=>[...r,{...problems[current],userAnswer:choice,ok}]);
+  };
+
+  const handleNext=()=>{
+    if(current+1>=problems.length){
+      clearInterval(timerRef.current);
+      setScreen("result");
+    } else {
+      setCurrent(c=>c+1); setSelected(null); setAnswered(false);
+    }
+  };
+
+  // 結果画面表示時に統計更新
+  const prevScreenRef=useRef("main");
+  useEffect(()=>{
+    if(screen==="result" && prevScreenRef.current==="solve" && problems.length>0){
+      const r=calcRank(score,problems.length,elapsed,problems[0].dk||diffKey);
+      updateStats(score,problems.length,r,problems[0].dk||diffKey,problems[0].isAmPm||false,curStreak);
+    }
+    prevScreenRef.current=screen;
+  },[screen]);
+
+  // ── 問題作成 ──────────────────────
+  const toH24=(h12,ap)=>ap==="am"?(h12===12?0:h12):(h12===12?12:h12+12);
+  const addCustom=()=>{
+    let p;
+    const total=dHv*60+dMv;
+    if(createType==="time"){
+      if(!total) return;
+      const delta=dDir==="after"?total:-total;
+      const dHH=Math.floor(total/60),dMM=total%60;
+      const ds=dHH>0?`${dHH}時間${dMM>0?dMM+"分":""}`:dMM+"分",dir=dDir==="after"?"後":"前";
+      if(createAmPm){
+        const b24=toH24(bH,bAP),bt=b24*60+bM,at=((bt+delta)%1440+1440)%1440;
+        const aH24=Math.floor(at/60),aMv=at%60,correct=fmtChoice(at,"time",true);
+        p={type:"time",dk:"normal",isAmPm:true,question:`${fmtAMPM(b24,bM)} の ${ds}${dir} は何時何分？`,
+          bH:b24%12||12,bM,bAP:getAP(b24),aH:aH24%12||12,aM:aMv,aAP:getAP(aH24),
+          correct,choices:makeChoices(at,"time","normal",true),explanation:`${fmtAMPM(b24,bM)} から ${ds}${dir} → ${correct}`};
+      }else{
+        const bt=bH*60+bM,at=((bt+delta)%720+720)%720,aH=Math.floor(at/60)||12,aMv=at%60,correct=fmtChoice(at,"time",false);
+        p={type:"time",dk:"normal",isAmPm:false,question:`${fmtJP(bH,bM)} の ${ds}${dir} は何時何分？`,
+          bH,bM,aH,aM:aMv,correct,choices:makeChoices(at,"time","normal",false),explanation:`${fmtJP(bH,bM)} から ${ds}${dir} → ${correct}`};
+      }
+    }else{
+      if(createAmPm){
+        const s24=toH24(sH,sAP),e24=toH24(eH,eAP),diff2=e24*60+eM-(s24*60+sM);
+        if(diff2<=0) return;
+        const dHH=Math.floor(diff2/60),dMM=diff2%60,correct=`${dHH>0?dHH+"時間":""}${dMM>0?dMM+"分":""}`;
+        p={type:"duration",dk:"normal",isAmPm:true,question:`${fmtAMPM(s24,sM)} から ${fmtAMPM(e24,eM)} まで何時間何分？`,
+          sH:s24%12||12,sM,sAP:getAP(s24),eH:e24%12||12,eM,eAP:getAP(e24),
+          correct,choices:makeChoices(diff2,"duration","normal",false),explanation:`${fmtAMPM(s24,sM)} → ${fmtAMPM(e24,eM)} = ${correct}`};
+      }else{
+        const diff2=eH*60+eM-(sH*60+sM);if(diff2<=0) return;
+        const dHH=Math.floor(diff2/60),dMM=diff2%60,correct=`${dHH>0?dHH+"時間":""}${dMM>0?dMM+"分":""}`;
+        p={type:"duration",dk:"normal",isAmPm:false,question:`${fmtJP(sH,sM)} から ${fmtJP(eH,eM)} まで何時間何分？`,
+          sH,sM,eH,eM,correct,choices:makeChoices(diff2,"duration","normal",false),explanation:`${fmtJP(sH,sM)} → ${fmtJP(eH,eM)} = ${correct}`};
+      }
+    }
+    setCustProbs(prev=>[...prev,p]);
+    setPrevPrev(p);
+    setStats(prev=>({...prev,customCreated:(prev.customCreated||0)+1}));
+  };
+
+  const durationErr=createType==="duration"&&(()=>{
+    if(createAmPm){const s24=toH24(sH,sAP),e24=toH24(eH,eAP);return e24*60+eM<=s24*60+sM;}
+    return eH*60+eM<=sH*60+sM;
+  })();
+
+  const prob=problems[current];
+  const usedDiff=problems[0]?.dk||diffKey;
+  const rank=screen==="result"?calcRank(score,problems.length,elapsed,usedDiff):null;
+  const ri=rank?RANKS[rank]:null;
+  const lv=getLevelFromXP(stats.xp||0);
+  const xpPct=getXPProgress(stats.xp||0);
+  const earnedMedals=stats.earnedMedals||[];
+
+  // ─────────────────────────────────────────────
+  // レンダー
+  // ─────────────────────────────────────────────
+  return (
+    <div className="app">
+      <Toast msg={toastMsg} show={toastShow}/>
+
+      {/* 新メダル通知 */}
+      {newMedals.length>0 && (
+        <div style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.55)",
+          display:"flex",alignItems:"center",justifyContent:"center",zIndex:2000}}
+          onClick={()=>setNewMedals([])}>
+          <div style={{background:"#fff",borderRadius:24,padding:"32px 28px",textAlign:"center",
+            maxWidth:320,margin:16,boxShadow:"0 20px 60px rgba(0,0,0,0.3)"}}>
+            <div style={{fontSize:"0.9rem",fontWeight:800,color:"#9ca3af",marginBottom:8}}>🎖 新しいメダル獲得！</div>
+            <div style={{display:"flex",justifyContent:"center",gap:12,flexWrap:"wrap"}}>
+              {newMedals.map(id=>{
+                const m=MEDALS.find(x=>x.id===id);
+                return m?(
+                  <div key={id} style={{textAlign:"center",animation:"bounceIn 0.5s ease"}}>
+                    <div style={{fontSize:"2.8rem"}}>{m.icon}</div>
+                    <div style={{fontSize:"0.72rem",fontWeight:800,color:"#92400e",whiteSpace:"pre-line"}}>{m.name}</div>
+                  </div>
+                ):null;
+              })}
+            </div>
+            <div style={{marginTop:18,color:"#6b7280",fontSize:"0.82rem"}}>タップして閉じる</div>
+          </div>
+        </div>
+      )}
+
+      {/* ヘッダー */}
+      <div className="header">
+        {screen!=="main" && (
+          <button className="header-back" onClick={()=>{ clearInterval(timerRef.current); setScreen("main"); }}>← もどる</button>
+        )}
+        <span className="header-title">🕐 とけいれんしゅう</span>
+        {screen==="main" && (
+          <div className="header-lv">
+            <span className="header-lv-badge">Lv.{lv}</span>
+            <div>
+              <div className="header-xp-bar"><div className="header-xp-fill" style={{width:`${xpPct}%`}}/></div>
+              <div style={{fontSize:"0.65rem",color:"rgba(255,255,255,0.6)",textAlign:"right",marginTop:1}}>
+                {lv<MAX_LEVEL?`次まで ${getXPForNextLevel(stats.xp||0)}XP`:"MAX"}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ── メイン画面（タブ） ── */}
+      {screen==="main" && (
+        <>
+          {/* タブバー */}
+          <div style={{width:"100%",maxWidth:520,padding:"0 16px"}}>
+            <div className="tab-row" style={{marginTop:16}}>
+              <button className={`tab-btn${tab==="home"?" on":""}`} onClick={()=>setTab("home")}>🏠 といてみる</button>
+              <button className={`tab-btn${tab==="create"?" on":""}`} onClick={()=>setTab("create")}>✏️ もんだい作成</button>
+              <button className={`tab-btn${tab==="status"?" on":""}`} onClick={()=>setTab("status")}>📊 せいせき</button>
+            </div>
+          </div>
+
+          <div className="container" style={{paddingTop:4}}>
+
+            {/* ───── といてみるタブ ───── */}
+            {tab==="home" && (
+              <div className="card">
+                <h2>📝 問題を解くモード</h2>
+
+                {/* ストリーク表示 */}
+                {(stats.currentStreak||0)>0 && (
+                  <div style={{marginBottom:14,textAlign:"center"}}>
+                    <span className="streak-badge">🔥 {stats.currentStreak}問連続正解中！</span>
+                  </div>
+                )}
+
+                <div className="slabel">問題の種類</div>
+                <div className="sel-row">
+                  {[["time","🕐 時刻"],["duration","⏱ 時間"],["both","🔀 ミックス"]].map(([v,l])=>(
+                    <button key={v} className={`sel-btn${solveType===v?" on":""}`} onClick={()=>setSolveType(v)}>{l}</button>
+                  ))}
+                </div>
+
+                <div className="slabel">難易度</div>
+                <div className="diff-row">
+                  {Object.entries(DIFF).map(([k,v])=>(
+                    <button key={k} className={`diff-btn ${k}${diffKey===k?" on":""}`} onClick={()=>setDiffKey(k)}>
+                      <div style={{fontSize:"1.05rem"}}>{v.emoji}</div><div>{v.label}</div>
+                    </button>
+                  ))}
+                </div>
+                <div className="diff-hint">📏 {DIFF[diffKey].desc}</div>
+
+                <div className="slabel">時計のモード</div>
+                <div className="ampm-row">
+                  <button className={`ampm-btn${!solveAmPm?" on-am":""}`} onClick={()=>setSolveAmPm(false)}>☀️ 通常（12時間）</button>
+                  <button className={`ampm-btn${solveAmPm?" on-pm":""}`}  onClick={()=>setSolveAmPm(true)}>🌙 午前・午後あり</button>
+                </div>
+                {solveAmPm && (
+                  <div style={{marginBottom:12,background:"#f0f4ff",borderRadius:10,padding:"9px 12px",fontSize:"0.8rem",fontWeight:600,color:"#4338ca",lineHeight:1.7}}>
+                    <span className="badge-am">午前</span>0時〜11時59分　／　<span className="badge-pm">午後</span>12時〜23時59分
+                  </div>
+                )}
+
+                <button className="start-btn" onClick={()=>startSolve()}>▶ {COUNT}問 スタート！</button>
+              </div>
+            )}
+
+            {/* ───── もんだい作成タブ ───── */}
+            {tab==="create" && (
+              <div className="card">
+                <h2>✏️ 問題を作るモード</h2>
+                <div className="slabel">問題の種類</div>
+                <div className="sel-row" style={{marginBottom:10}}>
+                  <button className={`sel-btn${createType==="time"?" on":""}`}     onClick={()=>setCreateType("time")}>🕐 時刻を聞く</button>
+                  <button className={`sel-btn${createType==="duration"?" on":""}`} onClick={()=>setCreateType("duration")}>⏱ 時間を聞く</button>
+                </div>
+                <div className="slabel">時計のモード</div>
+                <div className="ampm-row">
+                  <button className={`ampm-btn${!createAmPm?" on-am":""}`} onClick={()=>setCreateAmPm(false)}>☀️ 通常</button>
+                  <button className={`ampm-btn${createAmPm?" on-pm":""}`}  onClick={()=>setCreateAmPm(true)}>🌙 午前・午後あり</button>
+                </div>
+
+                {createType==="time" && (
+                  <div>
+                    <div className="cs-title">基準の時刻を設定</div>
+                    {createAmPm && (
+                      <div className="ampm-row" style={{marginBottom:8}}>
+                        <button className={`ampm-btn${bAP==="am"?" on-am":""}`} onClick={()=>setBAP("am")}>☀️ 午前</button>
+                        <button className={`ampm-btn${bAP==="pm"?" on-pm":""}`} onClick={()=>setBAP("pm")}>🌙 午後</button>
+                      </div>
+                    )}
+                    <div style={{display:"flex",justifyContent:"center",marginBottom:12}}>
+                      <div>
+                        <InteractiveClock hour={bH} minute={bM} onChange={(h,m)=>{setBH(h);setBM(m);}} size={130}/>
+                        <div className="clock-lbl">
+                          {createAmPm&&<span className={bAP==="am"?"badge-am":"badge-pm"}>{bAP==="am"?"午前":"午後"}</span>}
+                          {fmtJP(bH,bM)}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="cs-title">どれだけ前か後か</div>
+                    <div className="form-row">
+                      <button className={`dir-btn${dDir==="before"?" on":""}`} onClick={()=>setDDir("before")}>前</button>
+                      <button className={`dir-btn${dDir==="after"?" on":""}`}  onClick={()=>setDDir("after")}>後</button>
+                      <input type="number" className="num-input" min="0" max="5"  value={dHv} onChange={e=>setDHv(+e.target.value)}/> 時間
+                      <input type="number" className="num-input" min="0" max="59" value={dMv} onChange={e=>setDMv(+e.target.value)}/> 分
+                    </div>
+                  </div>
+                )}
+
+                {createType==="duration" && (
+                  <div>
+                    <div className="cs-title">2つの時刻を設定</div>
+                    <div className="clock-row" style={{alignItems:"flex-start"}}>
+                      <div>
+                        {createAmPm&&<div className="ampm-row" style={{marginBottom:6}}>
+                          <button className={`ampm-btn${sAP==="am"?" on-am":""}`} onClick={()=>setSAP("am")}>☀️ 午前</button>
+                          <button className={`ampm-btn${sAP==="pm"?" on-pm":""}`} onClick={()=>setSAP("pm")}>🌙 午後</button>
+                        </div>}
+                        <InteractiveClock hour={sH} minute={sM} onChange={(h,m)=>{setSH(h);setSM(m);}} size={120}/>
+                        <div className="clock-lbl">
+                          {createAmPm&&<span className={sAP==="am"?"badge-am":"badge-pm"}>{sAP==="am"?"午前":"午後"}</span>}
+                          はじまり：{fmtJP(sH,sM)}
+                        </div>
+                      </div>
+                      <div>
+                        {createAmPm&&<div className="ampm-row" style={{marginBottom:6}}>
+                          <button className={`ampm-btn${eAP==="am"?" on-am":""}`} onClick={()=>setEAP("am")}>☀️ 午前</button>
+                          <button className={`ampm-btn${eAP==="pm"?" on-pm":""}`} onClick={()=>setEAP("pm")}>🌙 午後</button>
+                        </div>}
+                        <InteractiveClock hour={eH} minute={eM} onChange={(h,m)=>{setEH(h);setEM(m);}} size={120}/>
+                        <div className="clock-lbl">
+                          {createAmPm&&<span className={eAP==="am"?"badge-am":"badge-pm"}>{eAP==="am"?"午前":"午後"}</span>}
+                          おわり：{fmtJP(eH,eM)}
+                        </div>
+                      </div>
+                    </div>
+                    {durationErr&&<div className="err-msg">※ おわりの時刻ははじまりより後にしてください</div>}
+                  </div>
+                )}
+
+                <button className="add-btn" onClick={addCustom} disabled={durationErr}>＋ この問題を追加</button>
+
+                {prevPrev && (
+                  <div className="prev-box">
+                    <div style={{display:"flex",alignItems:"center",gap:5,marginBottom:3}}>
+                      <span style={{color:"#e07040",fontSize:"0.76rem"}}>追加した問題：</span>
+                      <span style={{background:"#dcfce7",color:"#16a34a",borderRadius:5,padding:"1px 7px",fontSize:"0.7rem",fontWeight:800}}>💾 自動保存済み</span>
+                    </div>
+                    {prevPrev.question}
+                    <div style={{color:"#6b7280",fontWeight:600,fontSize:"0.8rem",marginTop:3}}>正解：{prevPrev.correct}</div>
+                  </div>
+                )}
+
+                {custProbs.length>0 && (
+                  <>
+                    <div style={{margin:"12px 0 6px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                      <span style={{fontWeight:800,color:"#2d3561",fontSize:"0.88rem"}}>💾 保存済みの問題 ({custProbs.length}問)</span>
+                      <button onClick={()=>{if(window.confirm("全削除しますか？")){setCustProbs([]);setPrevPrev(null);}}}
+                        style={{border:"none",background:"#fef2f2",color:"#ef4444",borderRadius:8,padding:"4px 9px",cursor:"pointer",fontWeight:800,fontSize:"0.78rem"}}>
+                        🗑 全削除
+                      </button>
+                    </div>
+                    <div className="cust-list">
+                      {custProbs.map((p,i)=>(
+                        <div key={i} className="cust-item">
+                          <span style={{flex:1}}>{i+1}. {p.question}</span>
+                          <button className="del-btn" onClick={()=>setCustProbs(prev=>prev.filter((_,j)=>j!==i))}>✕</button>
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{fontSize:"0.72rem",color:"#9ca3af",fontWeight:600,textAlign:"center",margin:"5px 0 2px"}}>✅ ブラウザを閉じても保存されます</div>
+                    <button className="start-btn" style={{marginTop:8}} onClick={()=>startSolve(custProbs)}>▶ 保存した問題を解く！</button>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* ───── せいせきタブ ───── */}
+            {tab==="status" && (
+              <>
+                {/* レベル・XP */}
+                <div className="card">
+                  <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:14}}>
+                    <div style={{textAlign:"center",minWidth:72}}>
+                      <div style={{fontFamily:"'Fredoka One',cursive",fontSize:"2.8rem",color:"#2d3561",lineHeight:1}}>{lv}</div>
+                      <div style={{fontSize:"0.72rem",fontWeight:800,color:"#9ca3af"}}>レベル</div>
+                    </div>
+                    <div style={{flex:1}}>
+                      <div style={{fontFamily:"'Fredoka One',cursive",fontSize:"1rem",color:"#2d3561",marginBottom:4}}>{LEVEL_TITLES[lv]||""}</div>
+                      <div className="lv-bar-wrap">
+                        <div className="lv-bar-fill" style={{width:`${xpPct}%`,background:"linear-gradient(90deg,#fbbf24,#f59e0b)"}}/>
+                      </div>
+                      <div style={{display:"flex",justifyContent:"space-between",fontSize:"0.72rem",fontWeight:700,color:"#9ca3af"}}>
+                        <span>{stats.xp||0} XP</span>
+                        <span>{lv<MAX_LEVEL?`次まで ${getXPForNextLevel(stats.xp||0)} XP`:"MAX LEVEL 🎊"}</span>
+                      </div>
+                    </div>
+                  </div>
+                  {/* XP獲得ガイド */}
+                  <div style={{background:"#f9fafb",borderRadius:10,padding:"10px 12px",fontSize:"0.76rem",fontWeight:600,color:"#6b7280",lineHeight:1.8}}>
+                    <div style={{fontWeight:800,color:"#2d3561",marginBottom:3}}>XP獲得の目安（1問正解あたり）</div>
+                    <div>🌱 かんたん：10XP　⭐ ふつう：18XP　🔥 むずかしい：30XP</div>
+                    <div>⚡ 速いと1.5倍ボーナス！　🌙 午前午後モードは1.3倍！</div>
+                  </div>
+                </div>
+
+                {/* 統計 */}
+                <div className="card">
+                  <h2>📊 これまでの成績</h2>
+                  <div className="dash-grid">
+                    <div className="dash-box">
+                      <div className="dash-num">{stats.totalCorrect||0}</div>
+                      <div className="dash-lbl">累計正解数</div>
+                    </div>
+                    <div className="dash-box">
+                      <div className="dash-num">{stats.totalGames||0}</div>
+                      <div className="dash-lbl">チャレンジ回数</div>
+                    </div>
+                    <div className="dash-box">
+                      <div className="dash-num" style={{color:"#f59e0b"}}>{stats.bestStreak||0}</div>
+                      <div className="dash-lbl">🔥 最高連続正解</div>
+                    </div>
+                    <div className="dash-box">
+                      <div className="dash-num" style={{color:"#6366f1"}}>{stats.sRanks||0}</div>
+                      <div className="dash-lbl">🏆 Sランク回数</div>
+                    </div>
+                    <div className="dash-box">
+                      <div className="dash-num" style={{color:"#ef4444"}}>{stats.hardClears||0}</div>
+                      <div className="dash-lbl">🔥 難しいクリア</div>
+                    </div>
+                    <div className="dash-box">
+                      <div className="dash-num" style={{color:"#22c55e"}}>{stats.perfectGames||0}</div>
+                      <div className="dash-lbl">✨ 全問正解</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* メダル */}
+                <div className="card">
+                  <h2>🎖 メダルコレクション <span style={{fontSize:"0.82rem",fontWeight:600,color:"#9ca3af"}}>({earnedMedals.length}/{MEDALS.length})</span></h2>
+                  <div className="medal-grid">
+                    {MEDALS.map(m=>(
+                      <div key={m.id} className={`medal-item${earnedMedals.includes(m.id)?" earned":""}`}>
+                        <span className="medal-icon">{m.icon}</span>
+                        <div className="medal-name" style={{whiteSpace:"pre-line"}}>{m.name}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* リセット */}
+                <button onClick={()=>{ if(window.confirm("記録をすべてリセットしますか？\n（メダル・レベル・実績がすべて消えます）")){
+                    setStats(defaultStats()); showToast("記録をリセットしました"); }}}
+                  style={{width:"100%",border:"1.5px solid #fca5a5",background:"#fff",color:"#ef4444",
+                    borderRadius:12,padding:"12px",fontFamily:"'Nunito',sans-serif",fontWeight:800,fontSize:"0.9rem",cursor:"pointer"}}>
+                  🗑 記録をリセット
+                </button>
+              </>
+            )}
+          </div>
+        </>
+      )}
+
+      {/* ══ 問題画面 ══ */}
+      {screen==="solve" && prob && (
+        <div className="container">
+          <div>
+            <div className="prog-label">
+              <span>問題 {current+1} / {problems.length}</span>
+              <span style={{color:DIFF[prob.dk]?.col}}>{DIFF[prob.dk]?.emoji} {DIFF[prob.dk]?.label}</span>
+              <span>✅ {score}問正解</span>
+            </div>
+            <div className="prog-bar"><div className="prog-fill" style={{width:`${((current+1)/problems.length)*100}%`}}/></div>
+          </div>
+
+          {/* 連続正解表示 */}
+          {curStreak>=3 && (
+            <div style={{textAlign:"center"}}>
+              <span className="streak-badge streak-pop">🔥 {curStreak}連続正解中！</span>
+            </div>
+          )}
+
+          <TimerBar elapsed={elapsed} limit={TLIMIT[prob.dk]}/>
+
+          <div className="q-card">
+            <div className="q-badge">
+              {prob.type==="time"?"🕐 時刻の問題":"⏱ 時間の問題"}
+              {prob.isAmPm&&<span style={{marginLeft:5,background:"#e0e7ff",color:"#3730a3",borderRadius:4,padding:"1px 5px",fontSize:"0.72rem"}}>午前午後あり</span>}
+            </div>
+            <div className="q-text">{prob.question}</div>
+            <div className="clock-row">
+              {prob.type==="time" && (
+                <div>
+                  <AnalogClock hour={prob.bH} minute={prob.bM} size={145} ap={prob.isAmPm?prob.bAP:null}/>
+                  <div className="clock-lbl">
+                    {prob.isAmPm&&<span className={prob.bAP==="am"?"badge-am":"badge-pm"}>{prob.bAP==="am"?"午前":"午後"}</span>}
+                    {fmtJP(prob.bH,prob.bM)}
+                  </div>
+                </div>
+              )}
+              {prob.type==="duration" && (
+                <>
+                  <div>
+                    <AnalogClock hour={prob.sH} minute={prob.sM} size={125} ap={prob.isAmPm?prob.sAP:null}/>
+                    <div className="clock-lbl">
+                      {prob.isAmPm&&<span className={prob.sAP==="am"?"badge-am":"badge-pm"}>{prob.sAP==="am"?"午前":"午後"}</span>}
+                      はじまり
+                    </div>
+                  </div>
+                  <div>
+                    <AnalogClock hour={prob.eH} minute={prob.eM} size={125} ap={prob.isAmPm?prob.eAP:null}/>
+                    <div className="clock-lbl">
+                      {prob.isAmPm&&<span className={prob.eAP==="am"?"badge-am":"badge-pm"}>{prob.eAP==="am"?"午前":"午後"}</span>}
+                      おわり
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="choices">
+            {prob.choices.map((c,i)=>{
+              let cls="c-btn";
+              if(answered){if(c===prob.correct)cls+=" correct";else if(c===selected)cls+=" wrong shake";}
+              return <button key={i} className={cls} onClick={()=>handleSelect(c)} disabled={answered}>{c}</button>;
+            })}
+          </div>
+
+          {answered && (
+            <>
+              <div className="expl">
+                {selected===prob.correct?"🎉 せいかい！":"😢 ちがいます…"}<br/>{prob.explanation}
+              </div>
+              <button className="next-btn" onClick={handleNext}>
+                {current+1>=problems.length?"結果を見る 🏆":"次の問題へ →"}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ══ 結果画面 ══ */}
+      {screen==="result" && ri && (
+        <div className="container">
+          <div className="card">
+            <div className="rank-area">
+              <div className="rank-circle" style={{color:ri.col,background:ri.bg,borderColor:ri.bdr,boxShadow:ri.glow}}>{rank}</div>
+              <div className="rank-msg" style={{color:ri.col}}>{ri.msg}</div>
+              <div className="rank-sub">難易度：{DIFF[usedDiff]?.emoji} {DIFF[usedDiff]?.label}
+                　獲得XP：+{calcXP(score,problems.length,elapsed,usedDiff,problems[0]?.isAmPm||false)}
+              </div>
+            </div>
+            <div className="stats-row">
+              <div className="stat-box"><div className="stat-num">{score}<span style={{fontSize:"0.95rem"}}>/{problems.length}</span></div><div className="stat-lbl">正解数</div></div>
+              <div className="stat-box"><div className="stat-num" style={{fontSize:"1.05rem"}}>{fmtSec(elapsed)}</div><div className="stat-lbl">かかった時間</div></div>
+              <div className="stat-box"><div className="stat-num">{Math.round(score/problems.length*100)}<span style={{fontSize:"0.95rem"}}>%</span></div><div className="stat-lbl">正解率</div></div>
+            </div>
+            <div style={{marginTop:14,background:"#f9fafb",borderRadius:12,padding:"11px 13px"}}>
+              <div style={{fontWeight:800,fontSize:"0.78rem",color:"#6b7280",marginBottom:7}}>ランク基準</div>
+              {RANK_TABLE.map(([r,desc])=>(
+                <div key={r} style={{display:"flex",alignItems:"center",gap:8,padding:"4px 0",borderBottom:"1px solid #f3f4f6",opacity:rank===r?1:0.45}}>
+                  <span style={{fontFamily:"'Fredoka One',cursive",fontSize:"1.05rem",color:RANKS[r].col,minWidth:18}}>{r}</span>
+                  <span style={{fontSize:"0.8rem",fontWeight:600,color:"#374151"}}>{desc}</span>
+                  {rank===r&&<span style={{marginLeft:"auto",fontSize:"0.72rem",fontWeight:800,color:RANKS[r].col}}>← あなた</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="card">
+            <h2>📋 問題の一覧</h2>
+            <div className="res-list">
+              {results.map((r,i)=>(
+                <div key={i} className={`res-item ${r.ok?"ok":"ng"}`}>
+                  <div className="res-head">{r.ok?"✅":"❌"} Q{i+1}. {r.question}</div>
+                  {!r.ok&&<div>あなたの答え：{r.userAnswer}</div>}
+                  <div>正解：{r.correct}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button className="start-btn" onClick={()=>{ setScreen("main"); setTab("home"); }}>🏠 ホームへ戻る</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
